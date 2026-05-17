@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriMind AI — Clinical Nutritionist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage: #4a7c6f;
+    --sage-light: #e8f0ee;
+    --sage-mid: #8ab5aa;
+    --sage-dark: #2d5a4e;
+    --gold: #c8973a;
+    --gold-light: #f9f2e7;
+    --gold-pale: #fdf8f0;
+    --cream: #faf8f5;
+    --parchment: #f2ede6;
+    --ink: #1a1a18;
+    --ink-mid: #3d3d38;
+    --ink-soft: #6b6b63;
+    --ink-pale: #9e9e94;
+    --white: #ffffff;
+    --border: rgba(74,124,111,0.15);
+    --border-strong: rgba(74,124,111,0.3);
+    --shadow-sm: 0 2px 8px rgba(45,90,78,0.08);
+    --shadow-md: 0 8px 32px rgba(45,90,78,0.12);
+    --shadow-lg: 0 20px 60px rgba(45,90,78,0.16);
+    --r-sm: 8px;
+    --r-md: 14px;
+    --r-lg: 22px;
+    --r-xl: 32px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--sage) 0%, var(--sage-dark) 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark svg { width: 20px; height: 20px; fill: white; }
+
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.25rem;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .logo-text span { color: var(--sage); }
+
+  .header-badge {
+    background: var(--sage-light);
+    color: var(--sage-dark);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+  }
+
+  /* ── LAYOUT ── */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: calc(100vh - 64px);
+    position: sticky;
+    top: 64px;
+  }
+
+  .sidebar-header {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.05rem;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .sidebar-sub {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .form-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.5rem 2rem;
+  }
+
+  .form-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .section-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .field { margin-bottom: 0.75rem; }
+
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-mid);
+    margin-bottom: 4px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    outline: none;
+    appearance: none;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--sage);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(74,124,111,0.1);
+  }
+
+  .field textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: var(--cream);
+    color: var(--ink-mid);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .chip:hover { border-color: var(--sage); color: var(--sage); background: var(--sage-light); }
+  .chip.active { background: var(--sage); border-color: var(--sage); color: white; }
+
+  .generate-btn {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--sage) 0%, var(--sage-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: var(--r-md);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.01em;
+    box-shadow: 0 4px 16px rgba(45,90,78,0.3);
+    margin-top: 1rem;
+  }
+
+  .generate-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(45,90,78,0.4); }
+  .generate-btn:active { transform: translateY(0); }
+  .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .generate-btn svg { width: 18px; height: 18px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 64px);
+    padding: 2rem;
+    gap: 1.5rem;
+  }
+
+  /* ── WELCOME STATE ── */
+  .welcome-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3rem 2rem;
+    animation: fadeIn 0.6s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .welcome-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--sage-light);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    border: 2px solid var(--border-strong);
+  }
+
+  .welcome-icon svg { width: 40px; height: 40px; }
+
+  .welcome-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .welcome-desc {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+
+  .feature-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 560px;
+  }
+
+  .feature-pill {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    color: var(--ink-mid);
+    font-weight: 500;
+  }
+
+  /* ── CHAT AREA ── */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* ── PLAN OUTPUT ── */
+  .plan-container {
+    animation: fadeIn 0.5s ease;
+  }
+
+  .plan-header {
+    background: linear-gradient(135deg, var(--sage-dark) 0%, var(--sage) 100%);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    padding: 1.5rem 2rem;
+    color: white;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .plan-header-left h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+
+  .plan-header-left p {
+    font-size: 0.82rem;
+    opacity: 0.8;
+  }
+
+  .plan-badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .plan-body {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+    padding: 2rem;
+  }
+
+  /* ── PLAN CONTENT RENDERING ── */
+  .plan-content {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: var(--ink-mid);
+  }
+
+  .plan-content h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+    margin: 1.5rem 0 0.75rem;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--sage-light);
+  }
+
+  .plan-content h1:first-child { margin-top: 0; }
+
+  .plan-content h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    color: var(--sage-dark);
+    margin: 1.25rem 0 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .plan-content h2::before {
+    content: '';
+    width: 4px;
+    height: 18px;
+    background: var(--sage);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .plan-content h3 {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 1rem 0 0.4rem;
+  }
+
+  .plan-content p { margin-bottom: 0.75rem; }
+  .plan-content p:last-child { margin-bottom: 0; }
+
+  .plan-content ul, .plan-content ol {
+    margin: 0.5rem 0 0.75rem 1.25rem;
+  }
+
+  .plan-content li { margin-bottom: 0.3rem; }
+
+  .plan-content strong { color: var(--ink); font-weight: 600; }
+
+  .plan-content em { color: var(--sage-dark); font-style: italic; }
+
+  .plan-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.85rem;
+    border-radius: var(--r-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .plan-content th {
+    background: var(--sage-light);
+    color: var(--sage-dark);
+    font-weight: 600;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-strong);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .plan-content td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-mid);
+  }
+
+  .plan-content tr:last-child td { border-bottom: none; }
+  .plan-content tr:nth-child(even) td { background: var(--cream); }
+
+  .plan-content blockquote {
+    border-left: 3px solid var(--gold);
+    background: var(--gold-light);
+    padding: 12px 16px;
+    margin: 1rem 0;
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    font-size: 0.86rem;
+    color: var(--ink-mid);
+  }
+
+  .plan-content code {
+    background: var(--parchment);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.82em;
+    color: var(--sage-dark);
+  }
+
+  .plan-content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* ── MEAL CARD ── */
+  .meal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 1rem 0;
+  }
+
+  .meal-card {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    border-top: 3px solid var(--sage);
+  }
+
+  .meal-card-time {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 4px;
+  }
+
+  .meal-card-title { font-weight: 600; font-size: 0.88rem; color: var(--ink); margin-bottom: 6px; }
+  .meal-card-desc { font-size: 0.78rem; color: var(--ink-soft); line-height: 1.5; }
+
+  /* ── WARNING BOX ── */
+  .warning-box {
+    background: #fff8e6;
+    border: 1px solid #f0c040;
+    border-left: 4px solid #e5a800;
+    border-radius: var(--r-sm);
+    padding: 12px 16px;
+    margin: 1rem 0;
+    font-size: 0.84rem;
+    color: #7a5500;
+    display: flex;
+    gap: 10px;
+  }
+
+  /* ── LOADING STATE ── */
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    gap: 1.5rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .loading-ring {
+    position: relative;
+    width: 64px;
+    height: 64px;
+  }
+
+  .loading-ring svg {
+    width: 100%;
+    height: 100%;
+    animation: rotate 2s linear infinite;
+  }
+
+  @keyframes rotate { to { transform: rotate(360deg); } }
+
+  .loading-ring circle {
+    stroke-dasharray: 150;
+    stroke-dashoffset: 50;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.3s;
+  }
+
+  .loading-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 320px;
+    width: 100%;
+  }
+
+  .loading-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    padding: 8px 12px;
+    background: var(--white);
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .loading-step.active { color: var(--sage-dark); border-color: var(--sage); background: var(--sage-light); }
+  .loading-step.done { color: var(--ink-soft); }
+
+  .loading-step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .loading-step.active .loading-step-dot { background: var(--sage); animation: pulse 1s ease-in-out infinite; }
+  .loading-step.done .loading-step-dot { background: var(--sage); }
+
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.7; } }
+
+  .loading-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    color: var(--ink);
+    text-align: center;
+  }
+
+  /* ── FOLLOW-UP ── */
+  .followup-bar {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 1rem 1.25rem;
+    display: flex;
+    gap: 10px;
+    box-shadow: var(--shadow-md);
+    margin-top: 0.5rem;
+  }
+
+  .followup-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    resize: none;
+    min-height: 22px;
+    max-height: 120px;
+    line-height: 1.5;
+  }
+
+  .followup-input::placeholder { color: var(--ink-pale); }
+
+  .send-btn {
+    width: 36px;
+    height: 36px;
+    background: var(--sage);
+    border: none;
+    border-radius: var(--r-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    align-self: flex-end;
+    transition: all 0.2s;
+  }
+
+  .send-btn:hover { background: var(--sage-dark); transform: scale(1.05); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .send-btn svg { width: 16px; height: 16px; fill: none; stroke: white; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── USER MESSAGE ── */
+  .user-message {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .user-bubble {
+    background: linear-gradient(135deg, var(--sage) 0%, var(--sage-dark) 100%);
+    color: white;
+    padding: 10px 16px;
+    border-radius: var(--r-md) var(--r-md) 4px var(--r-md);
+    max-width: 80%;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── ERROR STATE ── */
+  .error-box {
+    background: #fff2f2;
+    border: 1px solid #ffcdd2;
+    border-radius: var(--r-md);
+    padding: 1.25rem 1.5rem;
+    color: #b71c1c;
+    font-size: 0.88rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+  /* ── TAG ── */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: var(--sage-light);
+    color: var(--sage-dark);
+    border: 1px solid var(--border-strong);
+    margin: 2px;
+  }
+
+  /* ── SECTION DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    color: var(--ink-pale);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── PRINT BUTTON ── */
+  .action-row {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 1rem;
+  }
+
+  .action-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--r-sm);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid var(--border-strong);
+    background: var(--white);
+    color: var(--ink-mid);
+  }
+
+  .action-btn:hover { background: var(--cream); border-color: var(--sage); color: var(--sage); }
+  .action-btn svg { width: 14px; height: 14px; }
+
+  @media print {
+    .header, .sidebar, .followup-bar, .action-row { display: none !important; }
+    .app-shell { grid-template-columns: 1fr; }
+    .main { padding: 0; }
+  }
+
+  @media (max-width: 900px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar { max-height: none; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+    .main { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="#" class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" opacity="0"/><path d="M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 2c1.49 0 2.87.43 4.04 1.17L5.17 16.04C4.43 14.87 4 13.49 4 12c0-4.41 3.59-8 8-8zm0 14c-1.49 0-2.87-.43-4.04-1.17l10.87-10.87C19.57 9.13 20 10.51 20 12c0 4.41-3.59 8-8 8z"/></svg>
+    </div>
+    <span class="logo-text">Nutri<span>Mind</span> AI</span>
+  </a>
+  <div class="header-badge">Clinical AI · Nutrition</div>
+</header>
+
+<div class="app-shell">
+
+  <!-- ── SIDEBAR FORM ── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Patient Profile</div>
+      <div class="sidebar-sub">Fill in your details for a personalized clinical nutrition plan</div>
+    </div>
+
+    <div class="form-scroll">
+
+      <div class="form-section">
+        <div class="section-label">Basic Info</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Age</label>
+            <input type="number" id="age" placeholder="e.g. 28" min="1" max="120">
+          </div>
+          <div class="field">
+            <label>Gender</label>
+            <select id="gender">
+              <option value="">Select</option>
+              <option>Female</option>
+              <option>Male</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Height (cm)</label>
+            <input type="number" id="height" placeholder="e.g. 162">
+          </div>
+          <div class="field">
+            <label>Weight (kg)</label>
+            <input type="number" id="weight" placeholder="e.g. 68">
+          </div>
+        </div>
+        <div class="field">
+          <label>Country / City</label>
+          <input type="text" id="location" placeholder="e.g. Lahore, Pakistan">
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-label">Medical Conditions</div>
+        <div class="chip-group" id="conditions-chips">
+          <div class="chip" data-value="PCOS/PCOD">PCOS/PCOD</div>
+          <div class="chip" data-value="IBS">IBS</div>
+          <div class="chip" data-value="Type 2 Diabetes">Diabetes T2</div>
+          <div class="chip" data-value="Type 1 Diabetes">Diabetes T1</div>
+          <div class="chip" data-value="Hypothyroid">Hypothyroid</div>
+          <div class="chip" data-value="Hyperthyroid">Hyperthyroid</div>
+          <div class="chip" data-value="Hypertension">Hypertension</div>
+          <div class="chip" data-value="Fatty Liver">Fatty Liver</div>
+          <div class="chip" data-value="Obesity">Obesity</div>
+          <div class="chip" data-value="Anemia">Anemia</div>
+          <div class="chip" data-value="GERD/Acid Reflux">GERD</div>
+          <div class="chip" data-value="High Cholesterol">High Cholesterol</div>
+          <div class="chip" data-value="Kidney Issues">Kidney Issues</div>
+          <div class="chip" data-value="Autoimmune">Autoimmune</div>
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label>Other conditions or notes</label>
+          <textarea id="other-conditions" placeholder="e.g. prediabetes, hormonal imbalance, fibromyalgia..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-label">Symptoms</div>
+        <div class="field">
+          <textarea id="symptoms" placeholder="e.g. fatigue, bloating, irregular periods, hair fall, weight gain, acne, constipation..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-label">Lab Reports</div>
+        <div class="field">
+          <textarea id="labs" placeholder="e.g. Hb 10.2, TSH 6.8, HbA1c 5.9%, Vitamin D 18, Ferritin 12, LDL 145..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-label">Medications & Supplements</div>
+        <div class="field">
+          <textarea id="medications" placeholder="e.g. Metformin 500mg, L-thyroxine 50mcg, Folic acid..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-label">Diet & Lifestyle</div>
+        <div class="field">
+          <label>Diet Type</label>
+          <select id="diet-type">
+            <option value="">Select preference</option>
+            <option>Vegetarian</option>
+            <option>Vegan</option>
+            <option>Non-vegetarian</option>
+            <option>Eggetarian</option>
+            <option>Pescatarian</option>
+            <option>No restriction</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Food Allergies / Intolerances</label>
+          <input type="text" id="allergies" placeholder="e.g. gluten, dairy, nuts, soy">
+        </div>
+        <div class="field">
+          <label>Foods you dislike</label>
+          <input type="text" id="dislikes" placeholder="e.g. bitter gourd, liver, fish...">
+        </div>
+        <div class="field">
+          <label>Activity Level</label>
+          <select id="activity">
+            <option value="">Select level</option>
+            <option>Sedentary (desk job, no exercise)</option>
+            <option>Lightly active (1-2 days/week)</option>
+            <option>Moderately active (3-4 days/week)</option>
+            <option>Very active (5+ days/week)</option>
+            <option>Athlete / intense training</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Sleep (hrs/night)</label>
+            <input type="number" id="sleep" placeholder="e.g. 6" min="1" max="14">
+          </div>
+          <div class="field">
+            <label>Stress Level</label>
+            <select id="stress">
+              <option value="">Select</option>
+              <option>Low</option>
+              <option>Moderate</option>
+              <option>High</option>
+              <option>Very High</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Water intake daily</label>
+          <input type="text" id="water" placeholder="e.g. 1.5 liters, 6 glasses">
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-label">Health Goal</div>
+        <div class="chip-group" id="goal-chips">
+          <div class="chip" data-value="Weight Loss">Weight Loss</div>
+          <div class="chip" data-value="Weight Gain">Weight Gain</div>
+          <div class="chip" data-value="Hormonal Balance">Hormonal Balance</div>
+          <div class="chip" data-value="Blood Sugar Control">Blood Sugar Control</div>
+          <div class="chip" data-value="Gut Health">Gut Health</div>
+          <div class="chip" data-value="Energy & Fatigue">Energy Boost</div>
+          <div class="chip" data-value="Fertility Support">Fertility</div>
+          <div class="chip" data-value="Heart Health">Heart Health</div>
+          <div class="chip" data-value="Muscle Building">Muscle Building</div>
+          <div class="chip" data-value="General Wellness">General Wellness</div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-label">Additional Info</div>
+        <div class="field">
+          <label>Anything else to share?</label>
+          <textarea id="extra" placeholder="Menstrual history, pregnancy, emotional eating, budget, previous diets tried..."></textarea>
+        </div>
+      </div>
+
+      <button class="generate-btn" id="generate-btn" onclick="generatePlan()">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Generate My Nutrition Plan
+      </button>
+
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main" id="main-area">
+
+    <div class="welcome-state" id="welcome-state">
+      <div class="welcome-icon">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <path d="M20 4C11.163 4 4 11.163 4 20s7.163 16 16 16 16-7.163 16-16S28.837 4 20 4z" fill="#e8f0ee"/>
+          <path d="M14 20c0-3.314 2.686-6 6-6s6 2.686 6 6-2.686 6-6 6" stroke="#4a7c6f" stroke-width="2" stroke-linecap="round"/>
+          <path d="M20 14v2M20 26v-2M14 20h2M26 20h-2" stroke="#4a7c6f" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="20" cy="20" r="2.5" fill="#4a7c6f"/>
+          <path d="M27.657 12.343L26.243 13.757M12.343 27.657L13.757 26.243" stroke="#c8973a" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="welcome-title">Your Clinical Nutritionist,<br><em style="color:var(--sage)">Powered by AI</em></h1>
+      <p class="welcome-desc">Fill in your health profile on the left to receive a deeply personalized, evidence-based nutrition and lifestyle plan tailored to your unique medical situation.</p>
+      <div class="feature-pills">
+        <span class="feature-pill">🩺 PCOS / Hormonal Health</span>
+        <span class="feature-pill">🫁 IBS & Gut Health</span>
+        <span class="feature-pill">💉 Diabetes Management</span>
+        <span class="feature-pill">⚖️ Weight Goals</span>
+        <span class="feature-pill">🦋 Thyroid Support</span>
+        <span class="feature-pill">❤️ Heart & Cholesterol</span>
+        <span class="feature-pill">🌿 Anti-Inflammation</span>
+        <span class="feature-pill">💊 Supplement Guidance</span>
+      </div>
+    </div>
+
+    <div class="chat-area" id="chat-area" style="display:none"></div>
+
+  </main>
+</div>
+
+<script>
+  // ── CHIP TOGGLE ──
+  document.querySelectorAll('.chip-group').forEach(group => {
+    group.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => chip.classList.toggle('active'));
+    });
+  });
+
+  // ── COLLECT FORM DATA ──
+  function collectFormData() {
+    const age = document.getElementById('age').value;
+    const gender = document.getElementById('gender').value;
+    const height = document.getElementById('height').value;
+    const weight = document.getElementById('weight').value;
+    const location = document.getElementById('location').value;
+    const otherConditions = document.getElementById('other-conditions').value;
+    const symptoms = document.getElementById('symptoms').value;
+    const labs = document.getElementById('labs').value;
+    const medications = document.getElementById('medications').value;
+    const dietType = document.getElementById('diet-type').value;
+    const allergies = document.getElementById('allergies').value;
+    const dislikes = document.getElementById('dislikes').value;
+    const activity = document.getElementById('activity').value;
+    const sleep = document.getElementById('sleep').value;
+    const stress = document.getElementById('stress').value;
+    const water = document.getElementById('water').value;
+    const extra = document.getElementById('extra').value;
+
+    const conditions = [...document.querySelectorAll('#conditions-chips .chip.active')].map(c => c.dataset.value);
+    const goals = [...document.querySelectorAll('#goal-chips .chip.active')].map(c => c.dataset.value);
+
+    let bmi = '';
+    if (height && weight) {
+      const h = parseFloat(height) / 100;
+      bmi = (parseFloat(weight) / (h * h)).toFixed(1);
+    }
+
+    return { age, gender, height, weight, bmi, location, conditions, otherConditions, symptoms, labs, medications, dietType, allergies, dislikes, activity, sleep, stress, water, goals, extra };
+  }
+
+  // ── BUILD PROMPT ──
+  function buildPrompt(data) {
+    return `You are an elite AI Clinical Nutritionist, Medical Dietitian, Functional Nutrition Expert, Hormonal Health Specialist, and Preventive Healthcare Consultant.
+
+PATIENT PROFILE:
+- Age: ${data.age || 'Not provided'}
+- Gender: ${data.gender || 'Not provided'}
+- Height: ${data.height ? data.height + ' cm' : 'Not provided'}
+- Weight: ${data.weight ? data.weight + ' kg' : 'Not provided'}
+- BMI: ${data.bmi || 'Not calculated'}
+- Location: ${data.location || 'Not provided'}
+- Medical Conditions: ${data.conditions.length ? data.conditions.join(', ') : 'None selected'}
+- Other Conditions/Notes: ${data.otherConditions || 'None'}
+- Current Symptoms: ${data.symptoms || 'None mentioned'}
+- Lab Reports: ${data.labs || 'Not provided'}
+- Medications & Supplements: ${data.medications || 'None'}
+- Diet Type: ${data.dietType || 'Not specified'}
+- Food Allergies/Intolerances: ${data.allergies || 'None'}
+- Food Dislikes: ${data.dislikes || 'None'}
+- Activity Level: ${data.activity || 'Not specified'}
+- Sleep: ${data.sleep ? data.sleep + ' hours/night' : 'Not specified'}
+- Stress Level: ${data.stress || 'Not specified'}
+- Water Intake: ${data.water || 'Not specified'}
+- Health Goals: ${data.goals.length ? data.goals.join(', ') : 'Not specified'}
+- Additional Info: ${data.extra || 'None'}
+
+Please generate a highly detailed, personalized clinical nutrition plan. Structure your response with clear markdown headings (## for main sections, ### for subsections). Include:
+
+## 1. Patient Summary & Clinical Assessment
+## 2. Main Health Concerns & Medical Reasoning
+## 3. Estimated Caloric & Macronutrient Targets
+## 4. Personalized 7-Day Meal Plan
+Include a table with all 7 days showing: Early Morning | Breakfast | Mid-Morning Snack | Lunch | Evening Snack | Dinner
+## 5. Foods to Actively Include (with reasons)
+## 6. Foods to Strictly Avoid (with reasons)
+## 7. Hydration Strategy
+## 8. Lifestyle & Sleep Recommendations
+## 9. Exercise & Movement Plan
+## 10. Stress Management Techniques
+## 11. Supplement Guidance
+> Important: Always note "Consult your healthcare provider before starting any supplement."
+## 12. Monitoring & Progress Tracking
+## 13. Medical Warnings & Red Flags
+
+Make every recommendation deeply personalized to this patient's specific conditions, lab results, symptoms, cultural background, and goals. Use clear explanations for why each recommendation is made. Be compassionate and empowering in tone.`;
+  }
+
+  // ── RENDER MARKDOWN ──
+  function renderMarkdown(text) {
+    let html = text
+      .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+      .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+      .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/`(.+?)`/g, '<code>$1</code>')
+      .replace(/^\> (.+)$/gm, '<blockquote>$1</blockquote>')
+      .replace(/^---$/gm, '<hr>')
+      .replace(/^\* (.+)$/gm, '<li>$1</li>')
+      .replace(/^\- (.+)$/gm, '<li>$1</li>')
+      .replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+
+    // Wrap consecutive <li> tags
+    html = html.replace(/(<li>.*<\/li>\n?)+/g, match => `<ul>${match}</ul>`);
+
+    // Tables
+    html = html.replace(/^\|(.+)\|$/gm, (match) => {
+      const cells = match.slice(1, -1).split('|').map(c => c.trim());
+      return '<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>';
+    });
+    html = html.replace(/<tr>.*?<\/tr>/gs, (match) => {
+      if (match.includes('---')) return '';
+      return match;
+    });
+
+    const tableRows = html.match(/<tr>.*?<\/tr>/gs);
+    if (tableRows && tableRows.length > 0) {
+      const firstRow = tableRows[0];
+      const headerRow = firstRow.replace(/<td>/g, '<th>').replace(/<\/td>/g, '</th>');
+      const bodyRows = tableRows.slice(1).join('\n');
+      html = html.replace(tableRows.join('\n'), `<table><thead>${headerRow}</thead><tbody>${bodyRows}</tbody></table>`);
+    }
+
+    // Paragraphs
+    const lines = html.split('\n');
+    const result = [];
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      if (trimmed.match(/^<(h[1-3]|ul|ol|li|table|blockquote|hr|tr)/)) {
+        result.push(trimmed);
+      } else {
+        result.push(`<p>${trimmed}</p>`);
+      }
+    }
+    return result.join('\n');
+  }
+
+  // ── LOADING STEPS ──
+  const loadingStepsList = [
+    'Analyzing patient profile...',
+    'Evaluating medical conditions...',
+    'Reviewing lab reports & symptoms...',
+    'Calculating nutritional targets...',
+    'Building personalized meal plan...',
+    'Finalizing recommendations...'
+  ];
+
+  function showLoading() {
+    let steps = loadingStepsList.map((s, i) => `<div class="loading-step" id="lstep-${i}"><div class="loading-step-dot"></div>${s}</div>`).join('');
+    return `
+      <div class="loading-state" id="loading-state">
+        <div class="loading-ring">
+          <svg viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="26" stroke="#e8f0ee" stroke-width="4"/>
+            <circle cx="32" cy="32" r="26" stroke="#4a7c6f" stroke-width="4"/>
+          </svg>
+        </div>
+        <div class="loading-title">Crafting your clinical nutrition plan…</div>
+        <div class="loading-steps">${steps}</div>
+      </div>`;
+  }
+
+  let stepInterval;
+  function animateLoadingSteps() {
+    let current = 0;
+    const activate = (i) => {
+      document.querySelectorAll('.loading-step').forEach((el, idx) => {
+        el.classList.remove('active', 'done');
+        if (idx < i) el.classList.add('done');
+        if (idx === i) el.classList.add('active');
+      });
+    };
+    activate(0);
+    stepInterval = setInterval(() => {
+      current = (current + 1) % loadingStepsList.length;
+      activate(current);
+    }, 1400);
+  }
+
+  function stopLoadingSteps() {
+    clearInterval(stepInterval);
+  }
+
+  // ── BACKEND CONFIG ──
+  const BACKEND_URL = 'http://localhost:3001'; // change to your deployed backend URL
+
+  // ── GENERATE PLAN via Backend ──
+  async function callGeneratePlan(formData) {
+    const response = await fetch(`${BACKEND_URL}/api/generate-plan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formData)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || `Server error ${response.status}`);
+    }
+
+    return data.plan;
+  }
+
+  // ── FOLLOW-UP CHAT via Backend ──
+  async function callChat(messages) {
+    const response = await fetch(`${BACKEND_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || `Server error ${response.status}`);
+    }
+
+    return data.reply;
+  }
+
+  // ── CONVERSATION STATE ──
+  let conversationHistory = [];
+  let planGenerated = false;
+
+  // ── GENERATE PLAN ──
+  async function generatePlan() {
+    const data = collectFormData();
+    const btn = document.getElementById('generate-btn');
+
+    // Show main area
+    document.getElementById('welcome-state').style.display = 'none';
+    const chatArea = document.getElementById('chat-area');
+    chatArea.style.display = 'flex';
+    chatArea.innerHTML = showLoading();
+    setTimeout(animateLoadingSteps, 100);
+
+    btn.disabled = true;
+    btn.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="white" stroke-width="2" fill="none" stroke-dasharray="40" stroke-dashoffset="20" style="animation:rotate 1s linear infinite"/></svg> Generating...`;
+
+    conversationHistory = [];
+
+    try {
+      const planText = await callGeneratePlan(data);
+      // Store summarized version for follow-up context
+      conversationHistory = [
+        { role: 'user', content: buildPrompt(data) },
+        { role: 'assistant', content: planText }
+      ];
+
+      stopLoadingSteps();
+
+      // Build patient name/summary line
+      const nameLine = [data.gender, data.age ? data.age + ' yrs' : '', data.weight ? data.weight + 'kg' : '', data.bmi ? 'BMI ' + data.bmi : ''].filter(Boolean).join(' · ');
+      const condLine = data.conditions.length ? data.conditions.join(', ') : (data.otherConditions || 'General Wellness');
+
+      chatArea.innerHTML = `
+        <div class="plan-container" id="plan-container">
+          <div class="plan-header">
+            <div class="plan-header-left">
+              <h2>Your Personalized Nutrition Plan</h2>
+              <p>${nameLine || 'Personalized Clinical Assessment'}</p>
+              <p style="margin-top:4px; opacity:0.7; font-size:0.78rem;">${condLine}</p>
+            </div>
+            <div class="plan-badge">AI Clinical Analysis</div>
+          </div>
+          <div class="plan-body">
+            <div class="plan-content" id="plan-content">${renderMarkdown(planText)}</div>
+            <div class="action-row">
+              <button class="action-btn" onclick="window.print()">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider">Ask a follow-up question</div>
+
+        <div class="followup-bar" id="followup-bar">
+          <textarea class="followup-input" id="followup-input" placeholder="Ask anything about your plan — meals, substitutions, supplements, timing, symptoms..." rows="1" onkeydown="handleFollowupKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendFollowup()">
+            <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>`;
+
+      planGenerated = true;
+
+    } catch (err) {
+      stopLoadingSteps();
+      chatArea.innerHTML = `
+        <div class="error-box">
+          <svg width="20" height="20" fill="none" stroke="#b71c1c" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div>
+            <strong>Something went wrong</strong><br>
+            ${err.message}<br>
+            <small style="opacity:0.7">Please check your API key configuration and try again.</small>
+          </div>
+        </div>`;
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="white"/></svg> Regenerate Plan`;
+  }
+
+  // ── FOLLOW-UP ──
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleFollowupKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendFollowup();
+    }
+  }
+
+  async function sendFollowup() {
+    const input = document.getElementById('followup-input');
+    const sendBtn = document.getElementById('send-btn');
+    const question = input.value.trim();
+    if (!question) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    sendBtn.disabled = true;
+
+    const chatArea = document.getElementById('chat-area');
+    const followupBar = document.getElementById('followup-bar');
+    const divider = followupBar.previousElementSibling;
+
+    // Add user message above followup bar
+    const userMsg = document.createElement('div');
+    userMsg.className = 'user-message';
+    userMsg.innerHTML = `<div class="user-bubble">${question}</div>`;
+    chatArea.insertBefore(userMsg, divider);
+
+    // Add loading
+    const loadingMsg = document.createElement('div');
+    loadingMsg.id = 'followup-loading';
+    loadingMsg.innerHTML = `
+      <div style="padding:1rem 1.5rem; background:var(--white); border:1px solid var(--border); border-radius:var(--r-md); margin-bottom:0.5rem; animation: fadeIn 0.3s ease;">
+        <div style="display:flex;align-items:center;gap:8px;color:var(--ink-soft);font-size:0.84rem;">
+          <div style="display:flex;gap:4px">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--sage);animation:pulse 1s ease-in-out infinite;display:inline-block;"></span>
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--sage);animation:pulse 1s ease-in-out 0.2s infinite;display:inline-block;"></span>
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--sage);animation:pulse 1s ease-in-out 0.4s infinite;display:inline-block;"></span>
+          </div>
+          Analyzing your question...
+        </div>
+      </div>`;
+    chatArea.insertBefore(loadingMsg, divider);
+
+    conversationHistory.push({ role: 'user', content: question });
+
+    try {
+      const answer = await callChat(conversationHistory);
+      conversationHistory.push({ role: 'assistant', content: answer });
+
+      loadingMsg.innerHTML = `
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:0.5rem;overflow:hidden;animation:fadeIn 0.4s ease;">
+          <div style="padding:8px 16px;background:var(--sage-light);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;">
+            <div style="width:22px;height:22px;background:var(--sage);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <span style="font-size:0.75rem;font-weight:600;color:var(--sage-dark);letter-spacing:0.04em;">NutriMind AI Response</span>
+          </div>
+          <div class="plan-content" style="padding:1.25rem 1.5rem;">${renderMarkdown(answer)}</div>
+        </div>`;
+
+    } catch (err) {
+      loadingMsg.innerHTML = `<div class="error-box" style="margin-bottom:0.5rem"><span>Error: ${err.message}</span></div>`;
+    }
+
+    sendBtn.disabled = false;
+    loadingMsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body>
+</html>
